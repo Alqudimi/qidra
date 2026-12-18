@@ -1,0 +1,83 @@
+### قِدرة — عينات نداءات الـ API العامة
+### استخدم امتداد REST Client في VS Code أو أي أداة HTTP.
+### الخادم: http://localhost:3005 (عدّل المنفذ من .env)
+
+### نبض الخدمة (بلا بادئة v1 عمدًا)
+GET http://localhost:3005/health
+
+### ملخص المنصة: أعداد الكتالوجات
+GET http://localhost:3005/v1/meta
+
+### كتالوج المكونات (بفئة اختيارية)
+GET http://localhost:3005/v1/ingredients
+GET http://localhost:3005/v1/ingredients?category=spices
+
+### قائمة الوصفات مع تصفية وبحث عربي مطبّع
+GET http://localhost:3005/v1/recipes
+GET http://localhost:3005/v1/recipes?category=breakfast
+GET http://localhost:3005/v1/recipes?region=sanaa-north&difficulty=medium
+GET http://localhost:3005/v1/recipes?q=%D8%B3%D9%84%D8%AA%D8%A9
+### البحث أعلاه: «سلتة» بعد ترميز URL
+
+### تفصيل وصفة واحدة
+GET http://localhost:3005/v1/recipes/saltah-sanaani
+
+### تحجيم السلتة من 6 أفراد إلى 12
+GET http://localhost:3005/v1/recipes/saltah-sanaani/scale?servings=12
+
+### «ماذا أطبخ بما عندي؟» — مطابقة مخزن غذائي
+POST http://localhost:3005/v1/cook/what-can-i-make
+Content-Type: application/json
+
+{
+  "pantry": ["bread", "fava-beans", "samn", "cumin", "egg", "black-pepper"],
+  "limit": 12
+}
+
+### إرسال وصفة مجتمعية (تبقى بانتظار المراجعة)
+POST http://localhost:3005/v1/community/recipes
+Content-Type: application/json
+
+{
+  "title": "مرقة عدس بيضاء",
+  "description": "وصفة بيوت وسط اليمن لمرقة العدس الأبيض الخفيفة مع الخبز البلدي.",
+  "category": "soups",
+  "region": "taiz-central",
+  "difficulty": "easy",
+  "servings": 4,
+  "ingredients": [
+    { "ingredient": "lentils", "amount": { "value": 1, "unit": "cup" }, "optional": false },
+    { "ingredient": "garlic", "amount": { "value": 2, "unit": "clove" }, "optional": false },
+    { "ingredient": "water", "amount": { "value": 1, "unit": "liter" }, "optional": false }
+  ],
+  "steps": ["اسلق العدس حتى يتحلل", "أضف الثوم والتوابل", "قدّم ساخنة مع الخبز"],
+  "authorName": "مجربة من بيتنا"
+}
+
+### الوصفات المجتمعية المعتمدة (عامة)
+GET http://localhost:3005/v1/community/recipes
+
+### ============ مسارات المشرف (تحتاج x-admin-key) ============
+
+### قائمة الإرسالات بانتظار المراجعة
+GET http://localhost:3005/v1/admin/submissions?status=pending
+x-admin-key: مفتاحك-هنا
+
+### اعتماد وصفة (تدخل الكتالوج فورًا بمسار community-…)
+POST http://localhost:3005/v1/admin/submissions/ضع-المعرف-هنا/review
+Content-Type: application/json
+x-admin-key: مفتاحك-هنا
+
+{
+  "status": "approved"
+}
+
+### رفض وصفة مع ملاحظة
+POST http://localhost:3005/v1/admin/submissions/ضع-المعرف-هنا/review
+Content-Type: application/json
+x-admin-key: مفتاحك-هنا
+
+{
+  "status": "rejected",
+  "reviewNote": "الخطوات ناقصة للمبتدئ — أعد الإرسال بتفصيل النار والزمن"
+}
